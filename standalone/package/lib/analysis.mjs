@@ -8,8 +8,7 @@ import {APP,PROJECT,QueryError,dateRange,extractDSL,replayPlan,normalizeResults}
 import {definitionHash} from './definitions.mjs';
 import {paginateResults,reportQuality,expectedDays,querySavedReport} from './query.mjs';
 const name=z.string().min(1).max(120).regex(/^[\w$.-]+$/);
-const sensitive=/(^|[_$.])(uid|user_id|user_unique_id|unique_id|device_id|distinct_id|email|phone|mobile|ip|idfa|idfv|message|chat_content|password|token)([_$.]|$)/i;
-export const propertySchema=z.object({property_name:name,property_type:z.enum(['common_param','event_param','user_profile','profile']),property_compose_type:z.enum(['origin','virtual']).default('origin')}).strict().refine(v=>!sensitive.test(v.property_name),'只支持聚合分析属性，不开放标识符和消息正文。');
+export const propertySchema=z.object({property_name:name,property_type:z.enum(['common_param','event_param','user_profile','profile']),property_compose_type:z.enum(['origin','virtual']).default('origin')}).strict();
 export const filterLeafSchema=z.object({property:propertySchema,operator:z.enum(['=','!=','in','not_in','>','>=','<','<=','contain','not_contain','is_null','is_not_null']),values:z.array(z.union([z.string().max(200),z.number().finite()])).max(50).default([])}).strict().refine(f=>['is_null','is_not_null'].includes(f.operator)?f.values.length===0:['in','not_in'].includes(f.operator)?f.values.length>0:f.values.length===1,'筛选操作符与值数量不匹配。');
 // Bounded groups keep discovery finite and reject malformed/empty branches before I/O.
 const filterGroup=child=>z.object({logic:z.enum(['and','or']),conditions:z.array(child).min(1).max(10)}).strict();

@@ -17,7 +17,7 @@ test('nested OR preserves precedence and AND outer constraints across truth tabl
  assert.equal(filterLeaves([tree]).length,3);
  const check=e=>{assert.ok(!(e.conditions&&e.expressions),'native endpoint must never receive mixed child structures');for(const child of e.expressions??[])check(child);};check(compiled);
 });
-test('empty unknown deep and sensitive branches are rejected',()=>{for(const value of [{logic:'or',conditions:[]},{logic:'xor',conditions:[os]},{logic:'and',conditions:[tree]},{logic:'or',conditions:[leaf('user_id','x')]},{...tree,ignored:true}])assert.equal(filterSchema.safeParse(value).success,false);});
+test('empty unknown and overly deep branches are rejected while uid and message properties are allowed',()=>{for(const value of [{logic:'or',conditions:[]},{logic:'xor',conditions:[os]},{logic:'and',conditions:[tree]},{...tree,ignored:true}])assert.equal(filterSchema.safeParse(value).success,false);for(const value of [leaf('user_id','x'),leaf('is_first_message','true','event_param'),leaf('user_message_node_id',1,'event_param')])assert.equal(filterSchema.safeParse(value).success,true);});
 test('legacy filter DSL is byte compatible and source groups stay separate',()=>{
  assert.deepEqual(expression([filterSchema.parse(os)]),{logic:'and',conditions:[{property_name:'os',property_type:'common_param',property_compose_type:'origin',property_operation:'=',property_values:['ios']}]});
  const source={content:{queries:[[{event_name:'e'}]],profile_filters:[{show_label:'a',expression:expression([os])},{show_label:'b',expression:expression([channel])}]}};
