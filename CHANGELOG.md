@@ -1,3 +1,7 @@
+## 0.2.6 — 2026-12-14 — allow all analysis property names
+
+Remove the regex blocklist on analysis property names so properties such as `user_id`, `user_message_node_id`, and `is_first_message` can be filtered and grouped in queries; update metadata warnings and regression tests accordingly.
+
 ## 0.2.5 — 2026-10-23 — rolling funnel fix
 
 Fix the rolling funnel duration being overridden by an extra option. Minute/hour/day windows now use the documented request and distinct durations can return different conversions. Existing stored definitions are preserved; reruns use the corrected calculation. Custom frequency bins were cross-checked against the console. Dashboard/report/native-metric editing APIs are vendor-unsupported; advanced association and attribution contracts remain unverified.
